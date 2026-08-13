@@ -38,10 +38,28 @@ jobs:
             exit 1
           fi
 
+      # A version is published once and for all: npm refuses to overwrite one,
+      # and rightly so. Replaying a release, or a tag pushed after a publication
+      # made by hand, should therefore stop here rather than fail.
+      - id: registry
+        name: Is this version already on npm?
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+
+          if npm view "ast-metrics@${VERSION}" version >/dev/null 2>&1; then
+            echo "ast-metrics@${VERSION} is already published, nothing to do."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Tests
+        if: steps.registry.outputs.published == 'false'
         run: node --test
 
       - name: The pinned release has to exist before anyone installs it
+        if: steps.registry.outputs.published == 'false'
         run: |
           set -euo pipefail
           BASE="https://github.com/ast-metrics/ast-metrics/releases/download/${GITHUB_REF_NAME}"
@@ -59,8 +77,11 @@ jobs:
           done
 
       - name: Smoke test, on the real download
+        if: steps.registry.outputs.published == 'false'
         run: node bin/ast-metrics.js version
 
-      - run: npm publish --provenance --access public
+      - name: Publish
+        if: steps.registry.outputs.published == 'false'
+        run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
