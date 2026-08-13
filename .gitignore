@@ -1,0 +1,7 @@
+/node_modules/
+/package-lock.json
+*.tgz
+.ast-metrics-cache
+.idea
+# Migration checklist, local only
+todo.md

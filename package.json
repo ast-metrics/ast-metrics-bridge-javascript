@@ -1,0 +1,45 @@
+{
+  "name": "ast-metrics",
+  "version": "0.41.1",
+  "description": "AST Metrics bridge for Node.js: multi-language maintainability metrics, installable with npm and runnable with npx",
+  "license": "MIT",
+  "author": "Jean-François Lépine <lepinejeanfrancois@gmail.com>",
+  "homepage": "https://ast-metrics.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ast-metrics/ast-metrics-bridge-javascript.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ast-metrics/ast-metrics-bridge-javascript/issues"
+  },
+  "keywords": [
+    "static analysis",
+    "metrics",
+    "complexity",
+    "maintainability",
+    "quality",
+    "typescript",
+    "javascript",
+    "code-quality",
+    "cyclomatic-complexity",
+    "technical-debt"
+  ],
+  "bin": {
+    "ast-metrics": "bin/ast-metrics.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "scripts",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=14.17"
+  },
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js",
+    "test": "node --test"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,65 @@
+# Publishing is driven by the analyzer: its distribute workflow pins the new
+# version here, commits, and pushes a tag. That tag lands in this workflow.
+# Nothing is published by hand, so the version on npm and the version of the
+# analyzer it downloads can never drift apart.
+name: publish
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: The tag, the package version and the pinned analyzer must agree
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          PACKAGE="v$(node -p "require('./package.json').version")"
+          PINNED="$(node -p "require('./lib/version').PINNED_VERSION")"
+
+          if [ "$TAG" != "$PACKAGE" ] || [ "$TAG" != "$PINNED" ]; then
+            echo "::error::Tag $TAG, package.json $PACKAGE and the pinned analyzer $PINNED disagree." >&2
+            echo "Publishing now would put a version on npm that installs a different analyzer." >&2
+            exit 1
+          fi
+
+      - name: Tests
+        run: node --test
+
+      - name: The pinned release has to exist before anyone installs it
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/ast-metrics/ast-metrics/releases/download/${GITHUB_REF_NAME}"
+          for asset in \
+            ast-metrics_Linux_x86_64 \
+            ast-metrics_Linux_arm64 \
+            ast-metrics_Darwin_x86_64 \
+            ast-metrics_Darwin_arm64 \
+            ast-metrics_Windows_x86_64.exe
+          do
+            if ! curl -fsSLI -o /dev/null "${BASE}/${asset}"; then
+              echo "::error::${BASE}/${asset} is missing. The release is incomplete." >&2
+              exit 1
+            fi
+          done
+
+      - name: Smoke test, on the real download
+        run: node bin/ast-metrics.js version
+
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
