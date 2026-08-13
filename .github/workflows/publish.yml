@@ -32,8 +32,9 @@ jobs:
           PINNED="$(node -p "require('./lib/version').PINNED_VERSION")"
 
           if [ "$TAG" != "$PACKAGE" ] || [ "$TAG" != "$PINNED" ]; then
-            echo "::error::Tag $TAG, package.json $PACKAGE and the pinned analyzer $PINNED disagree." >&2
+            echo "::error::Ref $TAG, package.json $PACKAGE and the pinned analyzer $PINNED disagree." >&2
             echo "Publishing now would put a version on npm that installs a different analyzer." >&2
+            echo "Run by hand? This workflow has to be dispatched on the tag, not on a branch." >&2
             exit 1
           fi
 
