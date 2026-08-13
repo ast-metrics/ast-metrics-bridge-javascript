@@ -69,6 +69,12 @@ release, rewrites `PINNED_VERSION` in `lib/version.js` and the `version` field o
 therefore stay on the same version number, which is what makes
 `ast-metrics@0.41.1` a promise about the analyzer and not just about the wrapper.
 
+There is no npm token to look for: the package declares this repository and this
+workflow file as its trusted publisher, so the run authenticates over OIDC and
+npm attaches a provenance attestation on its own. Renaming `publish.yml`, or
+moving the repository, therefore breaks publishing until the trusted publisher is
+updated on npmjs.com.
+
 ## Reporting a bug
 
 Include the output of `npx ast-metrics version`, your Node version, your

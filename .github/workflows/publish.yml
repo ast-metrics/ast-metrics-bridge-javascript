@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: read
-  id-token: write # npm provenance
+  id-token: write # OIDC, for trusted publishing
 
 jobs:
   publish:
@@ -21,8 +21,12 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
+          # Trusted publishing needs Node 22.14 and npm 11.5.1 at least, and the
+          # runner still ships npm 10 with this Node.
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
+
+      - run: npm install -g npm@latest
 
       - name: The tag, the package version and the pinned analyzer must agree
         run: |
@@ -80,8 +84,9 @@ jobs:
         if: steps.registry.outputs.published == 'false'
         run: node bin/ast-metrics.js version
 
+      # No token anywhere: npm authenticates this run through OIDC, against the
+      # trusted publisher declared on the package (this repository, this
+      # workflow file). Provenance attestations come with it, without asking.
       - name: Publish
         if: steps.registry.outputs.published == 'false'
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
