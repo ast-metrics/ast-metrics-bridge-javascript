@@ -1,6 +1,6 @@
 {
   "name": "ast-metrics",
-  "version": "0.42.1",
+  "version": "0.43.0",
   "description": "AST Metrics bridge for Node.js: multi-language maintainability metrics, installable with npm and runnable with npx",
   "license": "MIT",
   "author": "Jean-François Lépine <lepinejeanfrancois@gmail.com>",
